@@ -1,0 +1,50 @@
+name: Release
+
+on:
+  push:
+    branches:
+      - main
+
+concurrency:
+  group: release
+
+permissions:
+  contents: read
+
+jobs:
+  detectChanges:
+    name: Detect changes
+    runs-on: ubuntu-latest
+    outputs:
+      charts: ${{ steps.detect.outputs.released }}
+      hasCharts: ${{ steps.detect.outputs.hasReleased }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Detect released charts
+        id: detect
+        uses: jtyr/shared-workflows/.github/actions/detect-changes@1aff71740889aa30ff43caa20a6e691cf4494919 # 0.2.0
+        with:
+          path: charts
+          marker: Chart.yaml
+          versionFile: Chart.yaml
+
+  publish:
+    name: Publish (${{ matrix.chart.name }})
+    needs: detectChanges
+    if: needs.detectChanges.outputs.hasCharts == 'true'
+    permissions:
+      attestations: write
+      contents: read
+      id-token: write
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        chart: ${{ fromJSON(needs.detectChanges.outputs.charts) }}
+    uses: jtyr/shared-workflows/.github/workflows/helm-build-publish.yaml@1aff71740889aa30ff43caa20a6e691cf4494919 # 0.2.0
+    with:
+      path: ${{ matrix.chart.path }}
