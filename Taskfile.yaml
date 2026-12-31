@@ -1,0 +1,43 @@
+version: "3"
+
+vars:
+  # renovate: datasource=docker depName=ghcr.io/jtyr/docker/helm-functest
+  HELM_FUNCTEST_VERSION: 0.1.1
+  IMAGE: '{{ .IMAGE | default (printf "ghcr.io/jtyr/docker/helm-functest:%s" .HELM_FUNCTEST_VERSION) }}'
+
+tasks:
+  default:
+    desc: List the tasks
+    silent: true
+    cmds:
+      - task --list
+
+  functest:all:
+    desc: Run functional tests of all charts
+    env:
+      IMAGE: "{{ .IMAGE }}"
+    cmds:
+      - ./scripts/tasks.sh functest-all {{ .CLI_ARGS }}
+
+  # Must be before `functest:*` because the first matching task is used
+  functest:*:*:
+    desc: Run a single suite of a chart (e.g. `task functest:mychart:default`)
+    env:
+      CHART: "{{ index .MATCH 0 }}"
+      IMAGE: "{{ .IMAGE }}"
+      SUITE: "{{ index .MATCH 1 }}"
+    cmds:
+      - ./scripts/tasks.sh functest {{ .CLI_ARGS }}
+
+  functest:*:
+    desc: Run all suites of a chart (e.g. `task functest:mychart`)
+    env:
+      CHART: "{{ index .MATCH 0 }}"
+      IMAGE: "{{ .IMAGE }}"
+    cmds:
+      - ./scripts/tasks.sh functest {{ .CLI_ARGS }}
+
+  pre-commit:
+    desc: Run all pre-commit checks
+    cmds:
+      - pre-commit run --all-files

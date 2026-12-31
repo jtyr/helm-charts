@@ -1,0 +1,51 @@
+# Mocked OpenWeatherMap API
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: weather
+data:
+  index.html: |
+    {"cod": 200, "main": {"temp": 20.5, "humidity": 88, "pressure": 1021}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: weather
+spec:
+  selector:
+    matchLabels:
+      app: weather
+  template:
+    metadata:
+      labels:
+        app: weather
+    spec:
+      containers:
+        - name: weather
+          image: busybox:1.37
+          command:
+            - httpd
+            - -f
+            - -h
+            - /www
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 80
+          volumeMounts:
+            - name: www
+              mountPath: /www
+      volumes:
+        - name: www
+          configMap:
+            name: weather
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: weather
+spec:
+  ports:
+    - port: 80
+  selector:
+    app: weather

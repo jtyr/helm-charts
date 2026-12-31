@@ -12,6 +12,18 @@
   "pre-commit": {
     "enabled": true
   },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Update versions in the Taskfile",
+      "managerFilePatterns": [
+        "/^Taskfile\\.yaml$/"
+      ],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\s+\\w+_VERSION: (?<currentValue>\\S+)"
+      ]
+    }
+  ],
   "minimumReleaseAge": "7 days",
   "packageRules": [
     {
@@ -28,6 +40,7 @@
     {
       "description": "Don't wait for releases of our own repositories",
       "matchPackageNames": [
+        "ghcr.io/jtyr/**",
         "jtyr/**"
       ],
       "minimumReleaseAge": null

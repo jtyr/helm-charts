@@ -1,0 +1,12 @@
+repositories:
+  - name: controlplaneio-fluxcd
+    url: ghcr.io/controlplaneio-fluxcd/charts
+    oci: true
+
+# The tested chart is installed by the tests because Helmfile would wait for the
+# FluxInstance which never gets ready without an existing repository
+releases:
+  - name: flux-operator
+    namespace: flux-system
+    chart: controlplaneio-fluxcd/flux-operator
+    version: 0.66.0
