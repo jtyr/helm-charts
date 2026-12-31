@@ -9,11 +9,7 @@ releases:
     chart: jetstack/cert-manager
     version: v1.22.0
     values:
-      - crds:
-          enabled: true
-        # The controller would register accounts at Let's Encrypt. The webhook is
-        # enough to validate the resources.
-        replicaCount: 0
+      - values/cert-manager.yaml
 
   - name: cert-manager-config
     namespace: traefik

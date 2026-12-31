@@ -1,0 +1,7 @@
+# The Nest API can't be mocked because the exporter gets the token always
+# from Google. The credentials are not set so nothing is sent there.
+env:
+  - name: PRONESTHEUS_OWM_URL
+    value: http://weather/
+  - name: PRONESTHEUS_OWM_AUTH
+    value: test
