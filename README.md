@@ -40,6 +40,24 @@ pre-commit install
 
 This needs to be done only once.
 
+### Functional tests
+
+Every chart has functional tests in its `tests/functest` directory. They run in
+temporary K3d clusters by
+[`helm-functest`](https://github.com/jtyr/helm-functest), which describes how to
+write them. Only Docker and [Task](https://taskfile.dev/) are required to run
+them locally:
+
+```bash
+# All suites of a chart
+task functest CHART=pronestheus
+
+# Keep the cluster for debugging
+task functest CHART=pronestheus -- --keep
+```
+
+Use `SUITE=<name>` to run a single suite if the chart has more of them.
+
 ## Author
 
 Jiri Tyr

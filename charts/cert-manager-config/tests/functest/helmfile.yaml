@@ -1,0 +1,22 @@
+repositories:
+  - name: jetstack
+    url: quay.io/jetstack/charts
+    oci: true
+
+releases:
+  - name: cert-manager
+    namespace: cert-manager
+    chart: jetstack/cert-manager
+    version: v1.22.0
+    values:
+      - crds:
+          enabled: true
+        # The controller would register accounts at Let's Encrypt. The webhook is
+        # enough to validate the resources.
+        replicaCount: 0
+
+  - name: cert-manager-config
+    namespace: traefik
+    chart: ../..
+    needs:
+      - cert-manager/cert-manager

@@ -5,3 +5,5 @@
 .vscode/
 .idea/
 *.bak
+# Functional tests
+tests/
