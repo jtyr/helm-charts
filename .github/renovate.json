@@ -1,0 +1,36 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    "helpers:pinGitHubActionDigests",
+    "customManagers:githubActionsVersions",
+    ":semanticCommits"
+  ],
+  "labels": [
+    "renovate"
+  ],
+  "pre-commit": {
+    "enabled": true
+  },
+  "minimumReleaseAge": "7 days",
+  "packageRules": [
+    {
+      "description": "Automerge everything except major updates",
+      "matchUpdateTypes": [
+        "minor",
+        "patch",
+        "pin",
+        "pinDigest",
+        "digest"
+      ],
+      "automerge": true
+    },
+    {
+      "description": "Don't wait for releases of our own repositories",
+      "matchPackageNames": [
+        "jtyr/**"
+      ],
+      "minimumReleaseAge": null
+    }
+  ]
+}
