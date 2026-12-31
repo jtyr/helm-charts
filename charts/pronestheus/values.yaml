@@ -5,7 +5,7 @@ fullnameOverride: ""
 # This sets the container image.
 image:
   registry: ghcr.io
-  image: jtyr/docker/pronestheus
+  image: jtyr/docker/docker-factory/pronestheus
   # This sets the pull policy for images.
   pullPolicy: IfNotPresent
   # Overrides the image tag whose default is the chart appVersion.
