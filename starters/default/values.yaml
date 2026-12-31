@@ -1,0 +1,231 @@
+# -- Override the name of the chart.
+nameOverride: ""
+
+# -- Override the full name of the resources.
+fullnameOverride: ""
+
+# Image of the application.
+image:
+  # -- Registry of the image.
+  registry: ghcr.io
+  # -- Name of the image.
+  image: stefanprodan/podinfo
+  # -- Pull policy of the image.
+  pullPolicy: IfNotPresent
+  # -- Tag of the image. The `appVersion` of the chart is used by default.
+  tag: ""
+
+# -- Secrets for pulling the image from a private registry.
+imagePullSecrets: []
+
+# -- Number of replicas.
+replicaCount: 1
+
+# ServiceAccount of the application.
+serviceAccount:
+  # -- Whether to create the ServiceAccount.
+  create: true
+  # -- Whether to mount the API credentials of the ServiceAccount.
+  automount: true
+  # -- Annotations of the ServiceAccount.
+  annotations: {}
+  # -- Name of the ServiceAccount. The full name of the resources is used by
+  # default.
+  name: ""
+
+# -- Annotations of the Pod.
+podAnnotations: {}
+
+# -- Labels of the Pod.
+podLabels: {}
+
+# -- Security context of the Pod.
+# @default -- See [`values.yaml`](values.yaml) file for more details.
+podSecurityContext:
+  runAsNonRoot: true
+  # The user of the image is not a number
+  runAsUser: 65534
+  seccompProfile:
+    type: RuntimeDefault
+
+# -- Security context of the container.
+# @default -- See [`values.yaml`](values.yaml) file for more details.
+securityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+      - ALL
+  readOnlyRootFilesystem: true
+
+# -- Environment variables of the container.
+env: []
+
+# -- Sources of environment variables of the container.
+envFrom: []
+
+# -- Liveness probe of the container.
+# @default -- See [`values.yaml`](values.yaml) file for more details.
+livenessProbe:
+  httpGet:
+    path: /healthz
+    port: http
+
+# -- Readiness probe of the container.
+# @default -- See [`values.yaml`](values.yaml) file for more details.
+readinessProbe:
+  httpGet:
+    path: /readyz
+    port: http
+
+# -- Resources of the container.
+# @default -- See [`values.yaml`](values.yaml) file for more details.
+resources:
+  limits:
+    memory: 64Mi
+  requests:
+    cpu: 10m
+    memory: 32Mi
+
+# -- Additional volumes of the Pod.
+volumes: []
+
+# -- Additional volume mounts of the container.
+volumeMounts: []
+
+# -- Node selector of the Pod.
+nodeSelector: {}
+
+# -- Tolerations of the Pod.
+tolerations: []
+
+# -- Affinity of the Pod.
+affinity: {}
+
+# Service of the application.
+service:
+  # -- Type of the Service.
+  type: ClusterIP
+  # -- Port of the application.
+  port: 80
+  # -- Port of the metrics.
+  metricsPort: 9797
+
+# Ingress of the application.
+ingress:
+  # -- Whether to create the Ingress.
+  enabled: false
+  # -- Name of the IngressClass. The default one of the cluster is used if empty.
+  className: ""
+  # -- Annotations of the Ingress.
+  annotations: {}
+  # -- Hosts and their paths.
+  hosts: []
+  # - host: myapp.example.com
+  #   paths:
+  #     - path: /
+  #       pathType: Prefix
+  # -- TLS certificates of the hosts.
+  tls: []
+  # - secretName: myapp-tls
+  #   hosts:
+  #     - myapp.example.com
+
+# Gateway API HTTPRoute of the application.
+httpRoute:
+  # -- Whether to create the HTTPRoute.
+  enabled: false
+  # -- Annotations of the HTTPRoute.
+  annotations: {}
+  # -- Gateways which the HTTPRoute is attached to.
+  parentRefs: []
+  # - name: my-gateway
+  #   namespace: my-namespace
+  # -- Hostnames of the HTTPRoute.
+  hostnames: []
+  # -- Rules of the HTTPRoute without the backend.
+  # @default -- See [`values.yaml`](values.yaml) file for more details.
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+
+# Prometheus ServiceMonitor. Use either this or the PodMonitor.
+serviceMonitor:
+  # -- Whether to create the ServiceMonitor.
+  enabled: false
+  # -- Path of the metrics.
+  path: /metrics
+  # -- Interval of the scrapes.
+  interval: 60s
+  # -- Additional labels of the ServiceMonitor.
+  extraLabels: {}
+  # -- Annotations of the ServiceMonitor.
+  annotations: {}
+  # -- Relabelings applied before the scrape.
+  relabelings: []
+  # -- Relabelings applied to the scraped metrics.
+  metricRelabelings: []
+
+# Prometheus PodMonitor. Use it if the application has no Service.
+podMonitor:
+  # -- Whether to create the PodMonitor.
+  enabled: false
+  # -- Path of the metrics.
+  path: /metrics
+  # -- Interval of the scrapes.
+  interval: 60s
+  # -- Additional labels of the PodMonitor.
+  extraLabels: {}
+  # -- Annotations of the PodMonitor.
+  annotations: {}
+  # -- Relabelings applied before the scrape.
+  relabelings: []
+  # -- Relabelings applied to the scraped metrics.
+  metricRelabelings: []
+
+# NetworkPolicy of the application.
+networkPolicy:
+  # -- Whether to create the NetworkPolicy.
+  enabled: false
+  # -- Sources that can access the application. All are allowed if empty. The smoke
+  # test is always allowed.
+  httpFrom: []
+  # - namespaceSelector:
+  #     matchLabels:
+  #       kubernetes.io/metadata.name: traefik
+  # -- Sources that can read the metrics. All are allowed if empty.
+  metricsFrom: []
+  # -- Rules for the outgoing traffic. Everything is allowed if empty. Don't forget
+  # to allow DNS if it's used.
+  egress: []
+
+# HorizontalPodAutoscaler of the application.
+autoscaling:
+  # -- Whether to create the HorizontalPodAutoscaler. The `replicaCount` is
+  # ignored then.
+  enabled: false
+  # -- Minimum number of replicas.
+  minReplicas: 1
+  # -- Maximum number of replicas.
+  maxReplicas: 10
+  # -- Target utilization of the requested CPU in percent.
+  targetCPUUtilizationPercentage: 80
+  # -- Target utilization of the requested memory in percent.
+  targetMemoryUtilizationPercentage: null
+
+# PodDisruptionBudget of the application.
+pdb:
+  # -- Whether to create the PodDisruptionBudget.
+  create: false
+  # -- Minimum number or percentage of available Pods.
+  minAvailable: 1
+  # -- Maximum number or percentage of unavailable Pods. Set `minAvailable` to
+  # `null` to use it.
+  maxUnavailable: null
+
+# Smoke test run by `helm test`.
+tests:
+  # -- Image of the smoke test. It must contain `curl`.
+  # @default -- See [`values.yaml`](values.yaml) file for more details.
+  image: docker.io/curlimages/curl:8.23.0

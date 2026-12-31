@@ -1,0 +1,31 @@
+# Application exposed by an Ingress and monitored through its Service
+ingress:
+  enabled: true
+  className: nginx
+  hosts:
+    - host: <CHARTNAME>.example.com
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: my-tls
+      hosts:
+        - <CHARTNAME>.example.com
+
+serviceMonitor:
+  enabled: true
+
+networkPolicy:
+  enabled: true
+  httpFrom:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: nginx
+  metricsFrom:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: monitoring
+  egress:
+    - ports:
+        - port: 53
+          protocol: UDP

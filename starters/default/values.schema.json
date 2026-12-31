@@ -1,0 +1,730 @@
+{
+  "$schema": "https://json-schema.org/schema#",
+
+  "$defs": {
+    "budget": {
+      "type": [
+        "integer",
+        "null",
+        "string"
+      ],
+      "minimum": 0,
+      "pattern": "^[0-9]+%$"
+    },
+
+    "monitor": {
+      "type": "object",
+      "required": [
+        "enabled",
+        "path",
+        "interval",
+        "extraLabels",
+        "annotations",
+        "relabelings",
+        "metricRelabelings"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+
+        "path": {
+          "type": "string",
+          "pattern": "^/"
+        },
+
+        "interval": {
+          "type": "string",
+          "pattern": "^([0-9]+(ms|s|m|h))+$"
+        },
+
+        "extraLabels": {
+          "$ref": "#/$defs/stringMap"
+        },
+
+        "annotations": {
+          "$ref": "#/$defs/stringMap"
+        },
+
+        "relabelings": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+
+        "metricRelabelings": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      }
+    },
+
+    "name": {
+      "type": "string",
+      "maxLength": 253,
+      "pattern": "^([a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*)?$"
+    },
+
+    "peers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "ipBlock": {
+            "type": "object"
+          },
+
+          "namespaceSelector": {
+            "type": "object"
+          },
+
+          "podSelector": {
+            "type": "object"
+          }
+        }
+      }
+    },
+
+    "percentage": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1
+    },
+
+    "port": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 65535
+    },
+
+    "quantities": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "cpu": {
+          "type": [
+            "integer",
+            "number",
+            "string"
+          ],
+          "pattern": "^[0-9]+(\\.[0-9]+)?m?$"
+        },
+
+        "memory": {
+          "type": [
+            "integer",
+            "string"
+          ],
+          "pattern": "^[0-9]+(\\.[0-9]+)?(k|M|G|T|Ki|Mi|Gi|Ti)?$"
+        }
+      }
+    },
+
+    "stringMap": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    }
+  },
+
+  "type": "object",
+  "required": [
+    "nameOverride",
+    "fullnameOverride",
+    "image",
+    "imagePullSecrets",
+    "replicaCount",
+    "serviceAccount",
+    "podAnnotations",
+    "podLabels",
+    "podSecurityContext",
+    "securityContext",
+    "env",
+    "envFrom",
+    "livenessProbe",
+    "readinessProbe",
+    "resources",
+    "volumes",
+    "volumeMounts",
+    "nodeSelector",
+    "tolerations",
+    "affinity",
+    "service",
+    "ingress",
+    "httpRoute",
+    "serviceMonitor",
+    "podMonitor",
+    "networkPolicy",
+    "autoscaling",
+    "pdb"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "global": {
+      "type": "object"
+    },
+
+    "nameOverride": {
+      "$ref": "#/$defs/name"
+    },
+
+    "fullnameOverride": {
+      "$ref": "#/$defs/name"
+    },
+
+    "image": {
+      "type": "object",
+      "required": [
+        "registry",
+        "image",
+        "pullPolicy",
+        "tag"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "registry": {
+          "type": "string"
+        },
+
+        "image": {
+          "type": "string"
+        },
+
+        "pullPolicy": {
+          "type": "string",
+          "enum": [
+            "Always",
+            "IfNotPresent",
+            "Never"
+          ]
+        },
+
+        "tag": {
+          "type": "string"
+        }
+      }
+    },
+
+    "imagePullSecrets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "$ref": "#/$defs/name"
+          }
+        }
+      }
+    },
+
+    "replicaCount": {
+      "type": "integer",
+      "minimum": 0
+    },
+
+    "serviceAccount": {
+      "type": "object",
+      "required": [
+        "create",
+        "automount",
+        "annotations",
+        "name"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "create": {
+          "type": "boolean"
+        },
+
+        "automount": {
+          "type": "boolean"
+        },
+
+        "annotations": {
+          "$ref": "#/$defs/stringMap"
+        },
+
+        "name": {
+          "$ref": "#/$defs/name"
+        }
+      }
+    },
+
+    "podAnnotations": {
+      "$ref": "#/$defs/stringMap"
+    },
+
+    "podLabels": {
+      "$ref": "#/$defs/stringMap"
+    },
+
+    "podSecurityContext": {
+      "type": "object"
+    },
+
+    "securityContext": {
+      "type": "object"
+    },
+
+    "env": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+
+          "value": {
+            "type": "string"
+          },
+
+          "valueFrom": {
+            "type": "object"
+          }
+        }
+      }
+    },
+
+    "envFrom": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+
+    "livenessProbe": {
+      "type": "object"
+    },
+
+    "readinessProbe": {
+      "type": "object"
+    },
+
+    "resources": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "limits": {
+          "$ref": "#/$defs/quantities"
+        },
+
+        "requests": {
+          "$ref": "#/$defs/quantities"
+        }
+      }
+    },
+
+    "volumes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "$ref": "#/$defs/name"
+          }
+        }
+      }
+    },
+
+    "volumeMounts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "mountPath"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+
+          "mountPath": {
+            "type": "string"
+          },
+
+          "subPath": {
+            "type": "string"
+          },
+
+          "readOnly": {
+            "type": "boolean"
+          },
+
+          "mountPropagation": {
+            "type": "string",
+            "enum": [
+              "None",
+              "HostToContainer",
+              "Bidirectional"
+            ]
+          }
+        }
+      }
+    },
+
+    "nodeSelector": {
+      "$ref": "#/$defs/stringMap"
+    },
+
+    "tolerations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+
+          "operator": {
+            "type": "string",
+            "enum": [
+              "Exists",
+              "Equal"
+            ]
+          },
+
+          "value": {
+            "type": "string"
+          },
+
+          "effect": {
+            "type": "string",
+            "enum": [
+              "NoSchedule",
+              "PreferNoSchedule",
+              "NoExecute"
+            ]
+          },
+
+          "tolerationSeconds": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+
+    "affinity": {
+      "type": "object"
+    },
+
+    "service": {
+      "type": "object",
+      "required": [
+        "type",
+        "port",
+        "metricsPort"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "ClusterIP",
+            "NodePort",
+            "LoadBalancer"
+          ]
+        },
+
+        "port": {
+          "$ref": "#/$defs/port"
+        },
+
+        "metricsPort": {
+          "$ref": "#/$defs/port"
+        }
+      }
+    },
+
+    "ingress": {
+      "type": "object",
+      "required": [
+        "enabled",
+        "className",
+        "annotations",
+        "hosts",
+        "tls"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+
+        "className": {
+          "type": "string"
+        },
+
+        "annotations": {
+          "$ref": "#/$defs/stringMap"
+        },
+
+        "hosts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "host",
+              "paths"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "host": {
+                "type": "string"
+              },
+
+              "paths": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "path",
+                    "pathType"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "path": {
+                      "type": "string",
+                      "pattern": "^/"
+                    },
+
+                    "pathType": {
+                      "type": "string",
+                      "enum": [
+                        "Exact",
+                        "ImplementationSpecific",
+                        "Prefix"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+
+        "tls": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "hosts"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "secretName": {
+                "$ref": "#/$defs/name"
+              },
+
+              "hosts": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+
+    "httpRoute": {
+      "type": "object",
+      "required": [
+        "enabled",
+        "annotations",
+        "parentRefs",
+        "hostnames",
+        "rules"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+
+        "annotations": {
+          "$ref": "#/$defs/stringMap"
+        },
+
+        "parentRefs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "name"
+            ],
+            "properties": {
+              "name": {
+                "$ref": "#/$defs/name"
+              }
+            }
+          }
+        },
+
+        "hostnames": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+
+        "rules": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "matches": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              },
+
+              "filters": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+
+    "serviceMonitor": {
+      "$ref": "#/$defs/monitor"
+    },
+
+    "podMonitor": {
+      "$ref": "#/$defs/monitor"
+    },
+
+    "networkPolicy": {
+      "type": "object",
+      "required": [
+        "enabled",
+        "httpFrom",
+        "metricsFrom",
+        "egress"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+
+        "httpFrom": {
+          "$ref": "#/$defs/peers"
+        },
+
+        "metricsFrom": {
+          "$ref": "#/$defs/peers"
+        },
+
+        "egress": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      }
+    },
+
+    "autoscaling": {
+      "type": "object",
+      "required": [
+        "enabled",
+        "minReplicas",
+        "maxReplicas"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+
+        "minReplicas": {
+          "type": "integer",
+          "minimum": 1
+        },
+
+        "maxReplicas": {
+          "type": "integer",
+          "minimum": 1
+        },
+
+        "targetCPUUtilizationPercentage": {
+          "$ref": "#/$defs/percentage"
+        },
+
+        "targetMemoryUtilizationPercentage": {
+          "$ref": "#/$defs/percentage"
+        }
+      }
+    },
+
+    "pdb": {
+      "type": "object",
+      "required": [
+        "create"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "create": {
+          "type": "boolean"
+        },
+
+        "minAvailable": {
+          "$ref": "#/$defs/budget"
+        },
+
+        "maxUnavailable": {
+          "$ref": "#/$defs/budget"
+        }
+      }
+    },
+
+    "tests": {
+      "type": "object",
+      "required": [
+        "image"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "image": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+
+    "libchart": {
+      "type": "object"
+    }
+  }
+}

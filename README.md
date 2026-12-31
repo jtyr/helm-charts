@@ -40,6 +40,34 @@ pre-commit install
 
 This needs to be done only once.
 
+### New chart
+
+A new chart can be created from the [starter](starters/default). It contains the
+usual resources, a schema of the values, unit tests, values for the validation
+of manifests and functional tests:
+
+```bash
+task create:mychart
+```
+
+Then:
+
+1. Set the description, version and home page of the application in the
+   `Chart.yaml` file.
+2. Set the image, ports, probes and resources of the application.
+3. Remove the resources, values and tests that the application doesn't need.
+4. Run `helm dependency update charts/mychart` and `task functest:mychart`.
+
+The smoke test in `templates/tests` is a part of the published chart. It can be
+run by `helm test` after every deployment, e.g. by Flux with `spec.test.enable`
+set in the `HelmRelease`. Keep it simple: it should only check as a client that
+the deployed application answers, without any access to the Kubernetes API. The
+functional tests run it too. Everything else belongs to the functional tests,
+which are not published.
+
+The starter is tested by `task test:starter`, which creates a temporary chart
+and runs all checks for it.
+
 ### Functional tests
 
 Every chart has functional tests in its `tests/functest` directory. They run in

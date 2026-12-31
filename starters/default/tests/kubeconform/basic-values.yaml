@@ -1,0 +1,8 @@
+# Application configured by environment variables
+env:
+  - name: FOO
+    value: bar
+
+envFrom:
+  - secretRef:
+      name: my-secret

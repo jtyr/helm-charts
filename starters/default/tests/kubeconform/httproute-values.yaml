@@ -1,0 +1,11 @@
+# Application exposed by a Gateway and monitored through its Pods
+httpRoute:
+  enabled: true
+  parentRefs:
+    - name: my-gateway
+      namespace: my-namespace
+  hostnames:
+    - <CHARTNAME>.example.com
+
+podMonitor:
+  enabled: true
