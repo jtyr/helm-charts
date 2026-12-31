@@ -1,0 +1,17 @@
+# Foo Controller resources.
+foo:
+  # -- List of Bars to be created.
+  # @default -- See [`values.yaml`](values.yaml) file for more details.
+  bars: []
+  # - # Name of the Bar resource.
+  #   name: test
+  #   # Namespace of the Bar resource. The release namespace is used by default.
+  #   namespace: my-namespace
+  #   # Name of the ServiceAccount used by the Bar resource.
+  #   serviceAccountName: my-sa
+
+# ServiceAccount used by the generated resources.
+serviceAccount:
+  # -- Name of the ServiceAccount. If not set, it's derived from the names of the
+  # chart and the release.
+  name: ""

@@ -1,0 +1,54 @@
+suite: Foo Bars
+templates:
+  - templates/all.yaml
+release:
+  name: test
+tests:
+  - it: should create nothing by default
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: should create all Bars
+    set:
+      libchart.foo.bars:
+        - name: test1
+        - name: test2
+          namespace: my-namespace
+          serviceAccountName: my-test2-sa
+    asserts:
+      - hasDocuments:
+          count: 2
+      - isKind:
+          of: Bar
+      - equal:
+          path: metadata.name
+          value: test1
+        documentIndex: 0
+      - notExists:
+          path: metadata.namespace
+        documentIndex: 0
+      - equal:
+          path: spec.serviceAccount
+          value: test-libchart-test
+        documentIndex: 0
+      - equal:
+          path: metadata.name
+          value: test2
+        documentIndex: 1
+      - equal:
+          path: metadata.namespace
+          value: my-namespace
+        documentIndex: 1
+      - equal:
+          path: spec.serviceAccount
+          value: my-test2-sa
+        documentIndex: 1
+
+  - it: should fail without a name
+    set:
+      libchart.foo.bars:
+        - namespace: my-namespace
+    asserts:
+      - failedTemplate:
+          errorPattern: name

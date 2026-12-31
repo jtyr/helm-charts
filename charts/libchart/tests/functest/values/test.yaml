@@ -1,0 +1,7 @@
+libchart:
+  foo:
+    bars:
+      - name: test1
+      - name: test2
+        namespace: kube-public
+        serviceAccountName: my-test2-sa

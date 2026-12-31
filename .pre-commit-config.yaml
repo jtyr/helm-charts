@@ -84,6 +84,9 @@ repos:
     hooks:
       - id: helm-unittest
         name: Run Helm chart unit tests
+        args:
+          # Library charts are tested by their helper charts
+          - --path-sub-pattern=^charts/(libchart)$,helper-charts/\1-test
 
       - id: check-helm-version
         name: Check Helm chart version
@@ -99,8 +102,12 @@ repos:
         args:
           - --strict
           - --summary
-          # No schema is available for CRDs
-          - --skip=CustomResourceDefinition
+          # No schema is available for CRDs and the imaginary Bar resource
+          - --skip=CustomResourceDefinition,Bar
+          # Library charts are tested by their helper charts
+          - --charts-path=charts
+          - --charts-path=helper-charts
+          - --path-sub-pattern=^charts/(libchart)/,helper-charts/\1-test/
           - --kubernetes-version=1.36.0
           - --schema-location=default
           - --schema-location=https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json

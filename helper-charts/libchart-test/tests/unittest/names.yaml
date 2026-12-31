@@ -1,0 +1,78 @@
+suite: Names
+templates:
+  - templates/all.yaml
+release:
+  name: test
+set:
+  libchart.foo.bars:
+    - name: test
+tests:
+  # The full name is used as the default name of the ServiceAccount
+  - it: should not repeat the name of the chart
+    release:
+      name: my-libchart-test
+    asserts:
+      - equal:
+          path: spec.serviceAccount
+          value: my-libchart-test
+
+  - it: should override the name
+    set:
+      nameOverride: foo
+    asserts:
+      - equal:
+          path: spec.serviceAccount
+          value: test-foo
+
+  - it: should override the full name
+    set:
+      fullnameOverride: foo
+    asserts:
+      - equal:
+          path: spec.serviceAccount
+          value: foo
+
+  - it: should truncate long names
+    set:
+      fullnameOverride: a23456789-b23456789-c23456789-d23456789-e23456789-f23456789-gh-j
+    asserts:
+      - equal:
+          path: spec.serviceAccount
+          value: a23456789-b23456789-c23456789-d23456789-e23456789-f23456789-gh
+
+  - it: should use the ServiceAccount of the library
+    set:
+      libchart.serviceAccount.name: my-sa
+    asserts:
+      - equal:
+          path: spec.serviceAccount
+          value: my-sa
+
+  - it: should prefer the ServiceAccount of the chart
+    set:
+      serviceAccount.name: chart-sa
+      libchart.serviceAccount.name: my-sa
+    asserts:
+      - equal:
+          path: spec.serviceAccount
+          value: chart-sa
+
+  - it: should use the full name for the created ServiceAccount
+    set:
+      serviceAccount:
+        create: true
+        name: ""
+    asserts:
+      - equal:
+          path: spec.serviceAccount
+          value: test-libchart-test
+
+  - it: should use the default ServiceAccount if none is created
+    set:
+      serviceAccount:
+        create: false
+        name: ""
+    asserts:
+      - equal:
+          path: spec.serviceAccount
+          value: default
