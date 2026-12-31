@@ -8,12 +8,14 @@ function setup_file() {
 
 function setup() {
     bats_load_library helm-functest
+
+    export DETIK_CLIENT_NAMESPACE='flux-system'
 }
 
 @test 'installs the Flux controllers' {
     for name in source-controller kustomize-controller helm-controller; do
-        retry 120 kubectl get deployment "$name" --namespace flux-system
-        wait_rollout "deployment/$name" flux-system 120
+        run try "at most 60 times every 2s to get deployments named '^$name$' and verify that '.status.readyReplicas' is '1'"
+        assert_success
     done
 }
 

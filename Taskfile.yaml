@@ -12,15 +12,28 @@ tasks:
     cmds:
       - task --list
 
-  functest:
-    desc: Run functional tests of a chart (e.g. `task functest CHART=mychart SUITE=default`)
-    requires:
-      vars:
-        - CHART
+  functest:all:
+    desc: Run functional tests of all charts
     env:
-      CHART: "{{ .CHART }}"
       IMAGE: "{{ .IMAGE }}"
-      SUITE: "{{ .SUITE }}"
+    cmds:
+      - ./scripts/tasks.sh functest-all {{ .CLI_ARGS }}
+
+  # Must be before `functest:*` because the first matching task is used
+  functest:*:*:
+    desc: Run a single suite of a chart (e.g. `task functest:mychart:default`)
+    env:
+      CHART: "{{ index .MATCH 0 }}"
+      IMAGE: "{{ .IMAGE }}"
+      SUITE: "{{ index .MATCH 1 }}"
+    cmds:
+      - ./scripts/tasks.sh functest {{ .CLI_ARGS }}
+
+  functest:*:
+    desc: Run all suites of a chart (e.g. `task functest:mychart`)
+    env:
+      CHART: "{{ index .MATCH 0 }}"
+      IMAGE: "{{ .IMAGE }}"
     cmds:
       - ./scripts/tasks.sh functest {{ .CLI_ARGS }}
 

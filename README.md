@@ -49,14 +49,18 @@ write them. Only Docker and [Task](https://taskfile.dev/) are required to run
 them locally:
 
 ```bash
+# All charts
+task functest:all
+
 # All suites of a chart
-task functest CHART=pronestheus
+task functest:mychart
+
+# Single suite of a chart
+task functest:mychart:default
 
 # Keep the cluster for debugging
-task functest CHART=pronestheus -- --keep
+task functest:mychart -- --keep
 ```
-
-Use `SUITE=<name>` to run a single suite if the chart has more of them.
 
 ## Author
 

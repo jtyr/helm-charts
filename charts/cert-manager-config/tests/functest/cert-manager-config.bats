@@ -5,10 +5,10 @@ function setup() {
 }
 
 @test 'creates the issuers' {
-    run kubectl get clusterissuers --output 'jsonpath={.items[*].metadata.name}'
-
-    assert_success
-    assert_output 'letsencrypt-prod letsencrypt-staging'
+    for name in letsencrypt-prod letsencrypt-staging; do
+        run verify "there is 1 clusterissuer named '^$name$'"
+        assert_success
+    done
 }
 
 @test 'uses the Cloudflare token for the DNS challenge' {
