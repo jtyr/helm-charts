@@ -7,7 +7,7 @@ function setup_file() {
 }
 
 function setup() {
-    bats_load_library helm-functest
+    bats_load_library functest
 
     export DETIK_CLIENT_NAMESPACE='flux-system'
 }

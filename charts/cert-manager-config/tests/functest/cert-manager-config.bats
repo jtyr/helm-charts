@@ -1,7 +1,7 @@
 #!/usr/bin/env bats
 
 function setup() {
-    bats_load_library helm-functest
+    bats_load_library functest
 }
 
 @test 'creates the issuers' {

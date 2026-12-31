@@ -6,7 +6,7 @@ function setup_file() {
 }
 
 function setup() {
-    bats_load_library helm-functest
+    bats_load_library functest
 }
 
 function metrics_contain() {
