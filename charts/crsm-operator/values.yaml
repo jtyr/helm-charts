@@ -1,0 +1,169 @@
+# -- Override the name of the chart.
+nameOverride: ""
+
+# -- Override the full name of the resources.
+fullnameOverride: ""
+
+# Image of the operator.
+image:
+  # -- Registry of the image.
+  registry: ghcr.io
+  # -- Name of the image.
+  image: jtyr/docker/crsm-operator
+  # -- Pull policy of the image.
+  pullPolicy: IfNotPresent
+  # -- Tag of the image. The `appVersion` of the chart is used by default.
+  tag: ""
+
+# -- Secrets for pulling the image from a private registry.
+imagePullSecrets: []
+
+# -- Number of replicas. Only one of them is active, the others are waiting to
+# take over.
+replicaCount: 1
+
+# -- Label selector of the CustomResourceStateMetrics resources processed by the
+# operator. All are processed by default.
+crsmSelector: ""
+
+# -- Label selector of the Namespaces whose CustomResourceStateMetrics resources
+# are processed by the operator. All are processed by default.
+namespaceSelector: ""
+
+# ServiceAccount of the operator.
+serviceAccount:
+  # -- Whether to create the ServiceAccount.
+  create: true
+  # -- Whether to mount the API credentials of the ServiceAccount.
+  automount: true
+  # -- Annotations of the ServiceAccount.
+  annotations: {}
+  # -- Name of the ServiceAccount. The full name of the resources is used by
+  # default.
+  name: ""
+
+# Permissions of the operator.
+rbac:
+  # -- Whether to create the ClusterRoles and the ClusterRoleBinding.
+  create: true
+
+# -- Annotations of the Pod.
+podAnnotations: {}
+
+# -- Labels of the Pod.
+podLabels: {}
+
+# -- Security context of the Pod.
+# @default -- See [`values.yaml`](values.yaml) file for more details.
+podSecurityContext:
+  runAsNonRoot: true
+  seccompProfile:
+    type: RuntimeDefault
+
+# -- Security context of the container.
+# @default -- See [`values.yaml`](values.yaml) file for more details.
+securityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+      - ALL
+  readOnlyRootFilesystem: true
+
+# -- Environment variables of the container.
+env: []
+
+# -- Sources of environment variables of the container.
+envFrom: []
+
+# -- Liveness probe of the container.
+# @default -- See [`values.yaml`](values.yaml) file for more details.
+livenessProbe:
+  httpGet:
+    path: /healthz
+    port: health
+  initialDelaySeconds: 15
+  periodSeconds: 20
+
+# -- Readiness probe of the container.
+# @default -- See [`values.yaml`](values.yaml) file for more details.
+readinessProbe:
+  httpGet:
+    path: /readyz
+    port: health
+  initialDelaySeconds: 5
+  periodSeconds: 10
+
+# -- Resources of the container.
+# @default -- See [`values.yaml`](values.yaml) file for more details.
+resources:
+  limits:
+    cpu: 500m
+    memory: 128Mi
+  requests:
+    cpu: 10m
+    memory: 64Mi
+
+# -- Additional volumes of the Pod.
+volumes: []
+
+# -- Additional volume mounts of the container.
+volumeMounts: []
+
+# -- Node selector of the Pod.
+nodeSelector: {}
+
+# -- Tolerations of the Pod.
+tolerations: []
+
+# -- Affinity of the Pod.
+affinity: {}
+
+# Service which exposes the metrics of the operator via HTTPS.
+service:
+  # -- Type of the Service.
+  type: ClusterIP
+  # -- Port of the Service.
+  port: 8443
+
+# Prometheus ServiceMonitor. Prometheus must be bound to the
+# `<fullname>-metrics-reader` ClusterRole or have the same permissions.
+serviceMonitor:
+  # -- Whether to create the ServiceMonitor.
+  enabled: true
+  # -- Interval of the scrapes.
+  interval: 60s
+  # -- Additional labels of the ServiceMonitor.
+  extraLabels: {}
+  # -- Annotations of the ServiceMonitor.
+  annotations: {}
+  # -- Relabelings applied before the scrape.
+  relabelings: []
+  # -- Relabelings applied to the scraped metrics.
+  metricRelabelings: []
+
+# NetworkPolicy of the operator.
+networkPolicy:
+  # -- Whether to create the NetworkPolicy.
+  enabled: false
+  # -- Sources that can read the metrics. All are allowed if empty. The smoke test
+  # is always allowed.
+  metricsFrom: []
+  # -- Rules for the outgoing traffic. Everything is allowed if empty. The
+  # operator needs the API of Kubernetes and DNS.
+  egress: []
+
+# PodDisruptionBudget of the operator.
+pdb:
+  # -- Whether to create the PodDisruptionBudget.
+  create: false
+  # -- Minimum number or percentage of available Pods.
+  minAvailable: 1
+  # -- Maximum number or percentage of unavailable Pods. Set `minAvailable` to
+  # `null` to use it.
+  maxUnavailable: null
+
+# Smoke test run by `helm test`.
+tests:
+  # -- Image of the smoke test. It must contain `curl`.
+  # @default -- See [`values.yaml`](values.yaml) file for more details.
+  image: docker.io/curlimages/curl:8.23.0

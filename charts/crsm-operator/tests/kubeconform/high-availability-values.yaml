@@ -1,0 +1,6 @@
+# Operator with a standby replica
+replicaCount: 2
+
+pdb:
+  create: true
+  minAvailable: 1

@@ -1,0 +1,33 @@
+# Client which is allowed to read the metrics
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: metrics-client
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: metrics-client
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: crsm-operator-metrics-reader
+subjects:
+  - kind: ServiceAccount
+    name: metrics-client
+    namespace: default
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: metrics-client
+  labels:
+    access: allowed
+spec:
+  serviceAccountName: metrics-client
+  containers:
+    - name: curl
+      image: curlimages/curl:8.23.0
+      command:
+        - sleep
+        - infinity
