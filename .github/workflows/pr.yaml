@@ -18,7 +18,7 @@ permissions:
 jobs:
   preCommit:
     name: Pre-commit
-    uses: jtyr/shared-workflows/.github/workflows/pre-commit.yaml@e9b3ec93c0af36413cad8e7b37090077aa8f6754 # unreleased
+    uses: jtyr/shared-workflows/.github/workflows/pre-commit.yaml@2cab31ce83863c4ee882d4a540ae120b45029086 # 0.6.0
     with:
       installHelm: true
       installHelmDocs: true
@@ -49,7 +49,7 @@ jobs:
 
       - name: Detect changed charts
         id: detect
-        uses: jtyr/shared-workflows/.github/actions/detect-changes@e9b3ec93c0af36413cad8e7b37090077aa8f6754 # unreleased
+        uses: jtyr/shared-workflows/.github/actions/detect-changes@2cab31ce83863c4ee882d4a540ae120b45029086 # 0.6.0
         with:
           path: charts
           marker: Chart.yaml
@@ -63,7 +63,7 @@ jobs:
       fail-fast: false
       matrix:
         chart: ${{ fromJSON(needs.detectChanges.outputs.charts) }}
-    uses: jtyr/shared-workflows/.github/workflows/helm-build.yaml@e9b3ec93c0af36413cad8e7b37090077aa8f6754 # unreleased
+    uses: jtyr/shared-workflows/.github/workflows/helm-build.yaml@2cab31ce83863c4ee882d4a540ae120b45029086 # 0.6.0
     with:
       path: ${{ matrix.chart.path }}
 
@@ -75,7 +75,7 @@ jobs:
       fail-fast: false
       matrix:
         chart: ${{ fromJSON(needs.detectChanges.outputs.charts) }}
-    uses: jtyr/shared-workflows/.github/workflows/helm-functest.yaml@e9b3ec93c0af36413cad8e7b37090077aa8f6754 # unreleased
+    uses: jtyr/shared-workflows/.github/workflows/helm-functest.yaml@2cab31ce83863c4ee882d4a540ae120b45029086 # 0.6.0
     with:
       path: ${{ matrix.chart.path }}
 
