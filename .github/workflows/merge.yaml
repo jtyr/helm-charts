@@ -26,7 +26,7 @@ jobs:
 
       - name: Detect released charts
         id: detect
-        uses: jtyr/shared-workflows/.github/actions/detect-changes@3bf95c34da2431f9d8aa109e8b598f2fd9cb611c # 0.5.0
+        uses: jtyr/shared-workflows/.github/actions/detect-changes@e9b3ec93c0af36413cad8e7b37090077aa8f6754 # unreleased
         with:
           path: charts
           marker: Chart.yaml
@@ -45,6 +45,6 @@ jobs:
       fail-fast: false
       matrix:
         chart: ${{ fromJSON(needs.detectChanges.outputs.charts) }}
-    uses: jtyr/shared-workflows/.github/workflows/helm-build-publish.yaml@3bf95c34da2431f9d8aa109e8b598f2fd9cb611c # 0.5.0
+    uses: jtyr/shared-workflows/.github/workflows/helm-build-publish.yaml@e9b3ec93c0af36413cad8e7b37090077aa8f6754 # unreleased
     with:
       path: ${{ matrix.chart.path }}

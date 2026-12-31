@@ -1,9 +1,9 @@
 version: "3"
 
 vars:
-  # renovate: datasource=docker depName=ghcr.io/jtyr/docker/helm-functest/helm-functest
-  HELM_FUNCTEST_VERSION: 0.1.0
-  IMAGE: '{{ .IMAGE | default (printf "ghcr.io/jtyr/docker/helm-functest/helm-functest:%s" .HELM_FUNCTEST_VERSION) }}'
+  # renovate: datasource=docker depName=ghcr.io/jtyr/docker/helm-functest
+  HELM_FUNCTEST_VERSION: 0.1.1
+  IMAGE: '{{ .IMAGE | default (printf "ghcr.io/jtyr/docker/helm-functest:%s" .HELM_FUNCTEST_VERSION) }}'
 
 tasks:
   default:
