@@ -36,13 +36,29 @@ function setup() {
 }
 
 @test 'gives access to the admins' {
+    for verb in get reconcile suspend resume; do
+        run kubectl auth can-i "$verb" helmreleases.helm.toolkit.fluxcd.io \
+            --as test --as-group flux-admins --all-namespaces
+        assert_success
+    done
+
+    run kubectl auth can-i restart deployments.apps \
+        --as test --as-group flux-admins --all-namespaces
+    assert_success
+}
+
+@test 'does not give full access to the admins' {
     run kubectl auth can-i delete helmreleases.helm.toolkit.fluxcd.io \
         --as test --as-group flux-admins --all-namespaces
+    assert_failure
 
-    assert_success
+    run kubectl auth can-i update secrets \
+        --as test --as-group flux-admins --all-namespaces
+    assert_failure
+}
 
-    run kubectl auth can-i delete helmreleases.helm.toolkit.fluxcd.io \
+@test 'does not give access to other users' {
+    run kubectl auth can-i get helmreleases.helm.toolkit.fluxcd.io \
         --as test --all-namespaces
-
     assert_failure
 }
