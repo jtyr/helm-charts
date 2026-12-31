@@ -21,7 +21,7 @@ spec:
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets: {{- toYaml . | nindent 8 }}
       {{- end }}
-      serviceAccountName: {{ include "pronestheus.serviceAccountName" . }}
+      serviceAccountName: {{ template "pronestheus.serviceAccountName" . }}
       {{- with .Values.podSecurityContext }}
       securityContext: {{- toYaml . | nindent 8 }}
       {{- end }}
