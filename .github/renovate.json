@@ -22,9 +22,25 @@
       "matchStrings": [
         "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\s+\\w+_VERSION: (?<currentValue>\\S+)"
       ]
+    },
+    {
+      "customType": "regex",
+      "description": "Update the image of the pronestheus chart",
+      "managerFilePatterns": [
+        "/^charts/pronestheus/(Chart\\.yaml|README\\.md)$/"
+      ],
+      "matchStrings": [
+        "\\nappVersion: (?<currentValue>\\S+)",
+        "!\\[AppVersion: (?<currentValue>[^\\]]+)",
+        "badge/AppVersion-(?<currentValue>[0-9.]+)-"
+      ],
+      "depNameTemplate": "ghcr.io/jtyr/docker/docker-factory/pronestheus",
+      "datasourceTemplate": "docker"
     }
   ],
   "minimumReleaseAge": "7 days",
+  "platformAutomerge": false,
+  "rebaseWhen": "behind-base-branch",
   "packageRules": [
     {
       "description": "Automerge everything except major updates",
@@ -44,6 +60,46 @@
         "jtyr/**"
       ],
       "minimumReleaseAge": null
+    },
+    {
+      "description": "Release updates of the charts, each in its own pull request",
+      "matchFileNames": [
+        "charts/*/Chart.yaml",
+        "charts/*/README.md",
+        "charts/*/values.yaml"
+      ],
+      "additionalBranchPrefix": "{{parentDir}}-",
+      "semanticCommitType": "fix",
+      "semanticCommitScope": "{{parentDir}}",
+      "bumpVersions": [
+        {
+          "filePatterns": [
+            "{{packageFileDir}}/Chart.yaml"
+          ],
+          "matchStrings": [
+            "\\nversion: (?<version>\\S+)"
+          ],
+          "bumpType": "patch"
+        },
+        {
+          "filePatterns": [
+            "{{packageFileDir}}/README.md"
+          ],
+          "matchStrings": [
+            "!\\[Version: (?<version>[^\\]]+)"
+          ],
+          "bumpType": "patch"
+        },
+        {
+          "filePatterns": [
+            "{{packageFileDir}}/README.md"
+          ],
+          "matchStrings": [
+            "badge/Version-(?<version>[0-9.]+)-"
+          ],
+          "bumpType": "patch"
+        }
+      ]
     }
   ]
 }
