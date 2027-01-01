@@ -1,6 +1,6 @@
 # pronestheus
 
-![Version: 0.1.3](https://img.shields.io/badge/Version-0.1.3-informational?style=flat-square) ![AppVersion: 1.1.1](https://img.shields.io/badge/AppVersion-1.1.1-informational?style=flat-square)
+![Version: 0.2.0](https://img.shields.io/badge/Version-0.2.0-informational?style=flat-square) ![AppVersion: 1.1.1](https://img.shields.io/badge/AppVersion-1.1.1-informational?style=flat-square)
 
 A Helm chart for the ProNestheus Nest thermostat Prometheus exporter.
 
@@ -48,6 +48,7 @@ A Helm chart for the ProNestheus Nest thermostat Prometheus exporter.
 | serviceAccount.create | bool | `true` |  |
 | serviceAccount.name | string | `""` |  |
 | serviceMonitor | object | `{"enabled":true,"metricsEndpoints":[{"interval":"60s","path":"/metrics","port":"http"}]}` | Enable ServiceMonitor for Prometheus metrics scrape. |
+| tests.image | string | See [`values.yaml`](values.yaml) file for more details. | Image of the smoke test. It must contain `curl`. |
 | tolerations | list | `[]` |  |
 | volumeMounts | list | `[]` |  |
 | volumes | list | `[]` |  |
