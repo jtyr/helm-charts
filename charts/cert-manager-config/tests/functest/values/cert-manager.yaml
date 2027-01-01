@@ -1,0 +1,5 @@
+crds:
+  enabled: true
+# The controller would register accounts at Let's Encrypt. The webhook is
+# enough to validate the resources.
+replicaCount: 0
