@@ -1,0 +1,60 @@
+suite: ClusterIssuers
+templates:
+  - templates/clusterissuers.yaml
+tests:
+  - it: should use the same account and token for all issuers
+    set:
+      email: foo@example.com
+      cloudflareTokenSecret:
+        name: my-token
+        key: my-key
+    asserts:
+      - hasDocuments:
+          count: 2
+      - equal:
+          path: spec.acme.email
+          value: foo@example.com
+      - equal:
+          path: spec.acme.solvers[0].dns01.cloudflare.apiTokenSecretRef
+          value:
+            name: my-token
+            key: my-key
+
+  - it: should use the solver for all zones
+    set:
+      dnsZones:
+        - example.com
+        - example.org
+    asserts:
+      - equal:
+          path: spec.acme.solvers[0].selector.dnsZones
+          value:
+            - example.com
+            - example.org
+
+  - it: should use different servers and accounts
+    asserts:
+      - equal:
+          path: spec.acme.server
+          value: https://acme-staging-v02.api.letsencrypt.org/directory
+        documentSelector:
+          path: metadata.name
+          value: letsencrypt-staging
+      - equal:
+          path: spec.acme.privateKeySecretRef.name
+          value: letsencrypt-staging-account-key
+        documentSelector:
+          path: metadata.name
+          value: letsencrypt-staging
+      - equal:
+          path: spec.acme.server
+          value: https://acme-v02.api.letsencrypt.org/directory
+        documentSelector:
+          path: metadata.name
+          value: letsencrypt-prod
+      - equal:
+          path: spec.acme.privateKeySecretRef.name
+          value: letsencrypt-prod-account-key
+        documentSelector:
+          path: metadata.name
+          value: letsencrypt-prod

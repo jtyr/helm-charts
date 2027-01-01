@@ -3,4 +3,4 @@ name: cert-manager-config
 description: >-
   cert-manager ClusterIssuers (Let's Encrypt staging + prod via Cloudflare
   DNS-01) and the wildcard Certificate.
-version: 0.1.1
+version: 0.1.2

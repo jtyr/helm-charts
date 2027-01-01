@@ -1,0 +1,24 @@
+suite: Schema
+templates:
+  - templates/certificate.yaml
+tests:
+  - it: should fail with an unknown issuer
+    set:
+      certificate.issuer: foo
+    asserts:
+      - failedTemplate:
+          errorPattern: certificate.issuer
+
+  - it: should fail with an invalid name of the Secret
+    set:
+      certificate.secretName: My_Secret
+    asserts:
+      - failedTemplate:
+          errorPattern: certificate.secretName
+
+  - it: should fail with an invalid namespace
+    set:
+      certificate.namespace: my.namespace
+    asserts:
+      - failedTemplate:
+          errorPattern: certificate.namespace

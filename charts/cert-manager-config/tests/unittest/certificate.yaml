@@ -1,0 +1,30 @@
+suite: Certificate
+templates:
+  - templates/certificate.yaml
+tests:
+  - it: should not use the production issuer by default
+    asserts:
+      - equal:
+          path: spec.issuerRef.name
+          value: letsencrypt-staging
+
+  - it: should have the same name as the Secret
+    set:
+      certificate.secretName: my-tls
+    asserts:
+      - equal:
+          path: metadata.name
+          value: my-tls
+      - equal:
+          path: spec.secretName
+          value: my-tls
+
+  - it: should be created in the namespace of the Gateway
+    set:
+      certificate.namespace: my-gateway
+    release:
+      namespace: cert-manager
+    asserts:
+      - equal:
+          path: metadata.namespace
+          value: my-gateway
