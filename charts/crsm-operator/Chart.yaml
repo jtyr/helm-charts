@@ -1,7 +1,7 @@
 apiVersion: v2
 name: crsm-operator
 description: A Helm chart for the CRSM Operator.
-version: 0.1.0
+version: 0.1.1
 appVersion: 0.2.0
 home: https://github.com/jtyr/crsm-operator
 maintainers:

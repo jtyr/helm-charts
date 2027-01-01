@@ -166,4 +166,4 @@ pdb:
 tests:
   # -- Image of the smoke test. It must contain `curl`.
   # @default -- See [`values.yaml`](values.yaml) file for more details.
-  image: docker.io/curlimages/curl:8.23.0
+  image: docker.io/curlimages/curl:8.24.0
