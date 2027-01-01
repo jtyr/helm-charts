@@ -1,0 +1,14 @@
+apiVersion: v2
+name: <CHARTNAME>
+description: A Helm chart for <CHARTNAME>.
+version: 0.1.0
+# TODO: Set the version of the application
+appVersion: 7.1.0
+# TODO: Set the home page of the application
+home: https://github.com/jtyr/helm-charts
+maintainers:
+  - name: Jiri Tyr
+dependencies:
+  - name: libchart
+    repository: oci://ghcr.io/jtyr/helm/helm-charts
+    version: 0.1.0

@@ -41,6 +41,7 @@ jobs:
     outputs:
       charts: ${{ steps.detect.outputs.changed }}
       hasCharts: ${{ steps.detect.outputs.hasChanged }}
+      hasStarters: ${{ steps.detectStarters.outputs.hasChanged }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -52,6 +53,14 @@ jobs:
         uses: jtyr/shared-workflows/.github/actions/detect-changes@f493e12fba072bd28404bf903463a9cfe9179a04 # 0.8.0
         with:
           path: charts
+          marker: Chart.yaml
+          versionFile: Chart.yaml
+
+      - name: Detect changed starters
+        id: detectStarters
+        uses: jtyr/shared-workflows/.github/actions/detect-changes@f493e12fba072bd28404bf903463a9cfe9179a04 # 0.8.0
+        with:
+          path: starters
           marker: Chart.yaml
           versionFile: Chart.yaml
 
@@ -79,6 +88,32 @@ jobs:
     with:
       path: ${{ matrix.chart.path }}
 
+  starter:
+    name: Starter
+    needs: detectChanges
+    if: needs.detectChanges.outputs.hasStarters == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup tools
+        uses: jtyr/shared-workflows/.github/actions/setup-tools@f493e12fba072bd28404bf903463a9cfe9179a04 # 0.8.0
+        with:
+          installHelm: true
+          installHelmDocs: true
+          installKubeconform: true
+          installPreCommit: true
+
+      - name: Cache pre-commit hooks
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/pre-commit
+          key: pre-commit-starter-${{ runner.os }}-${{ hashFiles('.pre-commit-config.yaml') }}
+
+      - name: Test starter
+        run: ./scripts/tasks.sh test-starter
+
   # Single required status check for all charts
   charts:
     name: Charts
@@ -86,6 +121,7 @@ jobs:
       - detectChanges
       - helmBuild
       - helmFunctest
+      - starter
     if: always()
     runs-on: ubuntu-latest
     steps:

@@ -1,0 +1,10 @@
+# Highly available application scaled by its load
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  targetMemoryUtilizationPercentage: 80
+
+pdb:
+  create: true
+  minAvailable: null
+  maxUnavailable: 50%

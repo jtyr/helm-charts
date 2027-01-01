@@ -1,10 +1,5 @@
 version: "3"
 
-vars:
-  # renovate: datasource=docker depName=ghcr.io/jtyr/docker/helm-functest
-  HELM_FUNCTEST_VERSION: 0.1.1
-  IMAGE: '{{ .IMAGE | default (printf "ghcr.io/jtyr/docker/helm-functest:%s" .HELM_FUNCTEST_VERSION) }}'
-
 tasks:
   default:
     desc: List the tasks
@@ -12,10 +7,15 @@ tasks:
     cmds:
       - task --list
 
+  create:*:
+    desc: Create a new chart from the starter (e.g. `task create:mychart`)
+    env:
+      CHART: "{{ index .MATCH 0 }}"
+    cmds:
+      - ./scripts/tasks.sh create-chart
+
   functest:all:
     desc: Run functional tests of all charts
-    env:
-      IMAGE: "{{ .IMAGE }}"
     cmds:
       - ./scripts/tasks.sh functest-all {{ .CLI_ARGS }}
 
@@ -24,7 +24,6 @@ tasks:
     desc: Run a single suite of a chart (e.g. `task functest:mychart:default`)
     env:
       CHART: "{{ index .MATCH 0 }}"
-      IMAGE: "{{ .IMAGE }}"
       SUITE: "{{ index .MATCH 1 }}"
     cmds:
       - ./scripts/tasks.sh functest {{ .CLI_ARGS }}
@@ -33,7 +32,6 @@ tasks:
     desc: Run all suites of a chart (e.g. `task functest:mychart`)
     env:
       CHART: "{{ index .MATCH 0 }}"
-      IMAGE: "{{ .IMAGE }}"
     cmds:
       - ./scripts/tasks.sh functest {{ .CLI_ARGS }}
 
@@ -41,3 +39,8 @@ tasks:
     desc: Run all pre-commit checks
     cmds:
       - pre-commit run --all-files
+
+  test:starter:
+    desc: Create a temporary chart from the starter and run all checks for it
+    cmds:
+      - ./scripts/tasks.sh test-starter {{ .CLI_ARGS }}

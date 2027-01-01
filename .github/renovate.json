@@ -15,12 +15,12 @@
   "customManagers": [
     {
       "customType": "regex",
-      "description": "Update versions in the Taskfile",
+      "description": "Update versions in the scripts",
       "managerFilePatterns": [
-        "/^Taskfile\\.yaml$/"
+        "/^scripts/.+\\.sh$/"
       ],
       "matchStrings": [
-        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\s+\\w+_VERSION: (?<currentValue>\\S+)"
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\s+\\w+_VERSION='(?<currentValue>[^']+)'"
       ]
     },
     {

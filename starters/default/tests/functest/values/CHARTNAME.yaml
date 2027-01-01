@@ -1,0 +1,8 @@
+serviceMonitor:
+  enabled: true
+networkPolicy:
+  enabled: true
+  httpFrom:
+    - podSelector:
+        matchLabels:
+          access: allowed

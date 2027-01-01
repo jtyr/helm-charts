@@ -1,0 +1,109 @@
+suite: Optional resources
+templates:
+  - templates/hpa.yaml
+  - templates/httproute.yaml
+  - templates/ingress.yaml
+  - templates/networkpolicy.yaml
+  - templates/pdb.yaml
+  - templates/podmonitor.yaml
+  - templates/servicemonitor.yaml
+release:
+  name: test
+tests:
+  - it: should not create them by default
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: should route the Ingress to the Service
+    set:
+      ingress.enabled: true
+      ingress.hosts:
+        - host: foo.example.com
+          paths:
+            - path: /
+              pathType: Prefix
+    template: templates/ingress.yaml
+    asserts:
+      - equal:
+          path: spec.rules[0].host
+          value: foo.example.com
+      - equal:
+          path: spec.rules[0].http.paths[0].backend.service
+          value:
+            name: test-<CHARTNAME>
+            port:
+              name: http
+
+  - it: should route the HTTPRoute to the Service
+    set:
+      httpRoute.enabled: true
+      httpRoute.parentRefs:
+        - name: my-gateway
+      service.port: 8000
+    template: templates/httproute.yaml
+    asserts:
+      - equal:
+          path: spec.rules[0].backendRefs
+          value:
+            - name: test-<CHARTNAME>
+              port: 8000
+
+  - it: should create the PodDisruptionBudget
+    set:
+      pdb.create: true
+      pdb.minAvailable: null
+      pdb.maxUnavailable: 50%
+    template: templates/pdb.yaml
+    asserts:
+      - notExists:
+          path: spec.minAvailable
+      - equal:
+          path: spec.maxUnavailable
+          value: 50%
+
+  - it: should allow all sources and outgoing traffic
+    set:
+      networkPolicy.enabled: true
+    template: templates/networkpolicy.yaml
+    asserts:
+      - equal:
+          path: spec.policyTypes
+          value:
+            - Ingress
+      - lengthEqual:
+          path: spec.ingress
+          count: 2
+      - notExists:
+          path: spec.ingress[0].from
+      - notExists:
+          path: spec.ingress[1].from
+
+  - it: should limit the sources and outgoing traffic
+    set:
+      networkPolicy.enabled: true
+      networkPolicy.httpFrom:
+        - podSelector: {}
+      networkPolicy.egress:
+        - ports:
+            - port: 443
+    template: templates/networkpolicy.yaml
+    asserts:
+      - equal:
+          path: spec.policyTypes
+          value:
+            - Ingress
+            - Egress
+      - equal:
+          path: spec.ingress[0].from
+          value:
+            - podSelector: {}
+            - podSelector:
+                matchLabels:
+                  app.kubernetes.io/component: test
+                  app.kubernetes.io/instance: test
+      - notExists:
+          path: spec.ingress[1].from
+      - equal:
+          path: spec.egress[0].ports[0].port
+          value: 443

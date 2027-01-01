@@ -1,0 +1,43 @@
+suite: Deployment
+templates:
+  - templates/deployment.yaml
+release:
+  name: test
+chart:
+  appVersion: 1.2.3
+tests:
+  - it: should use the version of the application
+    asserts:
+      - matchRegex:
+          path: spec.template.spec.containers[0].image
+          pattern: :1\.2\.3$
+
+  - it: should override the version
+    set:
+      image.tag: 4.5.6
+    asserts:
+      - matchRegex:
+          path: spec.template.spec.containers[0].image
+          pattern: :4\.5\.6$
+
+  - it: should set the number of replicas
+    set:
+      replicaCount: 2
+    asserts:
+      - equal:
+          path: spec.replicas
+          value: 2
+
+  - it: should leave the number of replicas to the autoscaler
+    set:
+      autoscaling.enabled: true
+    asserts:
+      - notExists:
+          path: spec.replicas
+
+  - it: should fail with an unknown value
+    set:
+      foo: bar
+    asserts:
+      - failedTemplate:
+          errorPattern: foo
