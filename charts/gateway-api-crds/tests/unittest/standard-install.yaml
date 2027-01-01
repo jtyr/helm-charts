@@ -1,0 +1,16 @@
+suite: Standard channel
+templates:
+  - templates/standard-install.yaml
+tests:
+  - it: should contain only resources of the standard channel
+    asserts:
+      - equal:
+          path: metadata.annotations["gateway.networking.k8s.io/channel"]
+          value: standard
+
+  - it: should fail with any value
+    set:
+      foo: bar
+    asserts:
+      - failedTemplate:
+          errorPattern: foo

@@ -34,6 +34,16 @@ END
     done <<< "$crds"
 }
 
+@test 'has the same version as the chart' {
+    version=$(yq '.appVersion' "$CHART_DIR/Chart.yaml")
+
+    run kubectl get crd httproutes.gateway.networking.k8s.io \
+        --output 'jsonpath={.metadata.annotations.gateway\.networking\.k8s\.io/bundle-version}'
+
+    assert_success
+    assert_output "v$version"
+}
+
 @test 'accepts a valid HTTPRoute' {
     run kubectl apply --filename - <<< "$(http_route PathPrefix)"
 
