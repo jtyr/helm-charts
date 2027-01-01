@@ -1,0 +1,30 @@
+suite: Labels
+templates:
+  - templates/all.yaml
+release:
+  name: test
+chart:
+  version: 1.2.3+build
+  appVersion: 4.5.6
+set:
+  libchart.foo.bars:
+    - name: test
+tests:
+  - it: should create all labels
+    asserts:
+      - equal:
+          path: metadata.labels
+          value:
+            app.kubernetes.io/instance: test
+            app.kubernetes.io/managed-by: Helm
+            app.kubernetes.io/name: libchart-test
+            app.kubernetes.io/version: 4.5.6
+            helm.sh/chart: libchart-test-1.2.3_build
+
+  - it: should override the name
+    set:
+      nameOverride: foo
+    asserts:
+      - equal:
+          path: metadata.labels["app.kubernetes.io/name"]
+          value: foo

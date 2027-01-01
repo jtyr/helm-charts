@@ -1,0 +1,7 @@
+apiVersion: v2
+name: libchart-test
+description: Helper chart to test the `libchart` chart.
+version: 0.1.0
+appVersion: 1.0.0
+maintainers:
+  - name: Jiri Tyr

@@ -1,0 +1,24 @@
+# The library can't be installed, so it's tested by the helper chart
+releases:
+  - name: test
+    chart: ../../../../helper-charts/libchart-test
+    # The CRD doesn't exist when the changes are calculated
+    disableValidation: true
+    hooks:
+      - events:
+          - presync
+        showlogs: true
+        command: kubectl
+        args:
+          - apply
+          - --filename=bars-crd.yaml
+      - events:
+          - presync
+        showlogs: true
+        command: kubectl
+        args:
+          - wait
+          - --for=condition=Established
+          - crd/bars.foo.io
+    values:
+      - values/test.yaml
