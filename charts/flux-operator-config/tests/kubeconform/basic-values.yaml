@@ -1,0 +1,4 @@
+sync:
+  provider: generic
+  url: https://git.example.com/test.git
+  decryptionSecret: ""

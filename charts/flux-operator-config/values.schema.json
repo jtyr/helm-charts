@@ -75,7 +75,8 @@
 
         "pullSecret": {
           "type": "string",
-          "regexp": "^(?=.{1,63}$)(?:[a-z0-9]|[a-z0-9][-a-z0-9]*[a-z0-9]?[^-])$"
+          "maxLength": 253,
+          "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$"
         },
 
         "decryptionSecret": {
