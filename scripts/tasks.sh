@@ -10,7 +10,13 @@ IMAGE=${IMAGE:-ghcr.io/jtyr/docker/helm-functest:$HELM_FUNCTEST_VERSION}
 # path as K3d passes the paths to the Docker daemon of the host.
 function functest() {
     local socket='/var/run/docker.sock'
+    local path="charts/$CHART"
     local args=()
+
+    # Library charts are tested by their helper charts
+    if [[ -d helper-charts/$CHART-test ]]; then
+        path="helper-charts/$CHART-test"
+    fi
 
     if [[ -n ${SUITE:-} ]]; then
         args+=(--suite "$SUITE")
@@ -23,7 +29,7 @@ function functest() {
         --workdir "$PWD" \
         --env CI \
         --env GITHUB_ACTIONS \
-        "$IMAGE" "${args[@]}" "$@" "charts/$CHART"
+        "$IMAGE" "${args[@]}" "$@" "$path"
 }
 
 # Run the functional tests of all charts. A failure doesn't stop the others.

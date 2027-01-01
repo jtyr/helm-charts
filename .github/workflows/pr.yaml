@@ -41,6 +41,8 @@ jobs:
     outputs:
       charts: ${{ steps.detect.outputs.changed }}
       hasCharts: ${{ steps.detect.outputs.hasChanged }}
+      testedCharts: ${{ steps.detectTested.outputs.changed }}
+      hasTestedCharts: ${{ steps.detectTested.outputs.hasChanged }}
       hasStarters: ${{ steps.detectStarters.outputs.hasChanged }}
     steps:
       - name: Checkout repository
@@ -55,6 +57,17 @@ jobs:
           path: charts
           marker: Chart.yaml
           versionFile: Chart.yaml
+
+      # Library charts are tested by their helper charts, which are never built
+      - name: Detect tested charts
+        id: detectTested
+        uses: jtyr/shared-workflows/.github/actions/detect-changes@f493e12fba072bd28404bf903463a9cfe9179a04 # 0.8.0
+        with:
+          path: charts
+          marker: Chart.yaml
+          versionFile: Chart.yaml
+          related: |
+            libchart: helper-charts/libchart-test
 
       - name: Detect changed starters
         id: detectStarters
@@ -79,11 +92,11 @@ jobs:
   helmFunctest:
     name: Helm functional tests (${{ matrix.chart.name }})
     needs: detectChanges
-    if: needs.detectChanges.outputs.hasCharts == 'true'
+    if: needs.detectChanges.outputs.hasTestedCharts == 'true'
     strategy:
       fail-fast: false
       matrix:
-        chart: ${{ fromJSON(needs.detectChanges.outputs.charts) }}
+        chart: ${{ fromJSON(needs.detectChanges.outputs.testedCharts) }}
     uses: jtyr/shared-workflows/.github/workflows/helm-functest.yaml@f493e12fba072bd28404bf903463a9cfe9179a04 # 0.8.0
     with:
       path: ${{ matrix.chart.path }}

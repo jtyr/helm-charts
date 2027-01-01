@@ -70,8 +70,9 @@ and runs all checks for it.
 
 ### Functional tests
 
-Every chart has functional tests in its `tests/functest` directory. They run in
-temporary K3d clusters by
+Every chart has functional tests in its `tests/functest` directory. Library charts
+can't be installed, so all their tests are in the `helper-charts/<name>-test`
+chart. The tests run in temporary K3d clusters by
 [`helm-functest`](https://github.com/jtyr/helm-functest), which describes how to
 write them. Only Docker and [Task](https://taskfile.dev/) are required to run
 them locally:
