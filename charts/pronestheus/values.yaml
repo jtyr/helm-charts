@@ -103,3 +103,9 @@ pdb:
   create: false
   minAvailable: 1
   maxUnavailable: null
+
+# Smoke test run by `helm test`.
+tests:
+  # -- Image of the smoke test. It must contain `curl`.
+  # @default -- See [`values.yaml`](values.yaml) file for more details.
+  image: docker.io/curlimages/curl:8.24.0

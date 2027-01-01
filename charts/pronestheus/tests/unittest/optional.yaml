@@ -1,0 +1,47 @@
+suite: Optional resources
+templates:
+  - templates/pdb.yaml
+  - templates/servicemonitor.yaml
+release:
+  name: test
+tests:
+  - it: should not create them if disabled
+    set:
+      serviceMonitor.enabled: false
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: should create the ServiceMonitor
+    set:
+      serviceMonitor:
+        extraLabels:
+          release: prometheus
+        metricRelabelings:
+          - action: drop
+            sourceLabels:
+              - foo
+    template: templates/servicemonitor.yaml
+    asserts:
+      - equal:
+          path: metadata.labels.release
+          value: prometheus
+      - equal:
+          path: spec.endpoints[0].path
+          value: /metrics
+      - equal:
+          path: spec.endpoints[0].metricRelabelings[0].action
+          value: drop
+
+  - it: should create the PodDisruptionBudget
+    set:
+      pdb.create: true
+      pdb.minAvailable: null
+      pdb.maxUnavailable: 50%
+    template: templates/pdb.yaml
+    asserts:
+      - notExists:
+          path: spec.minAvailable
+      - equal:
+          path: spec.maxUnavailable
+          value: 50%

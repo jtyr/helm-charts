@@ -13,6 +13,11 @@ function metrics_contain() {
     service_get pronestheus:http metrics | grep --fixed-strings --line-regexp "$1"
 }
 
+@test 'passes the Helm tests' {
+    run helmfile --file "$BATS_TEST_DIRNAME/helmfile.yaml" --selector name=pronestheus test
+    assert_success
+}
+
 @test 'returns metrics of the weather' {
     retry 60 metrics_contain 'nest_weather_up 1'
     metrics_contain 'nest_weather_humidity_percent 88'

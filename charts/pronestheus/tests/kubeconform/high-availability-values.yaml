@@ -1,0 +1,6 @@
+# Exporter which survives a drain of a node
+replicaCount: 2
+
+pdb:
+  create: true
+  minAvailable: 1
