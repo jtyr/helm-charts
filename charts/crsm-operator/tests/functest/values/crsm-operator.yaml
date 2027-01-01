@@ -1,0 +1,6 @@
+networkPolicy:
+  enabled: true
+  metricsFrom:
+    - podSelector:
+        matchLabels:
+          access: allowed

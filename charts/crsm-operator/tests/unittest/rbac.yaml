@@ -1,0 +1,55 @@
+suite: RBAC
+templates:
+  - templates/clusterrole.yaml
+  - templates/clusterrolebinding.yaml
+  - templates/deployment.yaml
+  - templates/serviceaccount.yaml
+release:
+  name: test
+  namespace: my-namespace
+tests:
+  - it: should bind the role to the created ServiceAccount
+    asserts:
+      - equal:
+          path: metadata.name
+          value: test-crsm-operator
+        template: templates/serviceaccount.yaml
+      - equal:
+          path: spec.template.spec.serviceAccountName
+          value: test-crsm-operator
+        template: templates/deployment.yaml
+      - equal:
+          path: subjects
+          value:
+            - kind: ServiceAccount
+              name: test-crsm-operator
+              namespace: my-namespace
+        template: templates/clusterrolebinding.yaml
+
+  - it: should use an existing ServiceAccount
+    set:
+      serviceAccount.create: false
+      serviceAccount.name: my-sa
+    asserts:
+      - hasDocuments:
+          count: 0
+        template: templates/serviceaccount.yaml
+      - equal:
+          path: spec.template.spec.serviceAccountName
+          value: my-sa
+        template: templates/deployment.yaml
+      - equal:
+          path: subjects[0].name
+          value: my-sa
+        template: templates/clusterrolebinding.yaml
+
+  - it: should not create the roles
+    set:
+      rbac.create: false
+    asserts:
+      - hasDocuments:
+          count: 0
+        template: templates/clusterrole.yaml
+      - hasDocuments:
+          count: 0
+        template: templates/clusterrolebinding.yaml

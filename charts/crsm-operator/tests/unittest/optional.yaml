@@ -1,0 +1,69 @@
+suite: Optional resources
+templates:
+  - templates/networkpolicy.yaml
+  - templates/pdb.yaml
+  - templates/servicemonitor.yaml
+release:
+  name: test
+tests:
+  - it: should not create them if disabled
+    set:
+      serviceMonitor.enabled: false
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: should create the PodDisruptionBudget
+    set:
+      pdb.create: true
+      pdb.minAvailable: null
+      pdb.maxUnavailable: 50%
+    template: templates/pdb.yaml
+    asserts:
+      - notExists:
+          path: spec.minAvailable
+      - equal:
+          path: spec.maxUnavailable
+          value: 50%
+
+  - it: should allow all sources and outgoing traffic
+    set:
+      networkPolicy.enabled: true
+    template: templates/networkpolicy.yaml
+    asserts:
+      - equal:
+          path: spec.policyTypes
+          value:
+            - Ingress
+      - lengthEqual:
+          path: spec.ingress
+          count: 1
+      - notExists:
+          path: spec.ingress[0].from
+
+  - it: should limit the sources and outgoing traffic
+    set:
+      networkPolicy.enabled: true
+      networkPolicy.metricsFrom:
+        - podSelector: {}
+      networkPolicy.egress:
+        - ports:
+            - port: 443
+    template: templates/networkpolicy.yaml
+    asserts:
+      - equal:
+          path: spec.policyTypes
+          value:
+            - Ingress
+            - Egress
+      - equal:
+          path: spec.ingress[0].from
+          value:
+            - podSelector: {}
+            - podSelector:
+                matchLabels:
+                  app.kubernetes.io/component: test
+                  app.kubernetes.io/instance: test
+      - equal:
+          path: spec.egress[0].ports[0].port
+          value: 443

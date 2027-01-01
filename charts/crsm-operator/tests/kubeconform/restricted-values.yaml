@@ -1,0 +1,22 @@
+# Operator with limited network access, monitored by Prometheus
+networkPolicy:
+  enabled: true
+  metricsFrom:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: monitoring
+  egress:
+    - ports:
+        - port: 53
+          protocol: UDP
+        - port: 443
+        - port: 6443
+
+serviceMonitor:
+  extraLabels:
+    release: prometheus
+  metricRelabelings:
+    - action: drop
+      sourceLabels:
+        - __name__
+      regex: go_.*

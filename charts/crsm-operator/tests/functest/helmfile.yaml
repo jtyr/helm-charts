@@ -1,0 +1,16 @@
+repositories:
+  - name: prometheus-community
+    url: ghcr.io/prometheus-community/charts
+    oci: true
+
+releases:
+  - name: prometheus-operator-crds
+    chart: prometheus-community/prometheus-operator-crds
+    version: 34.0.0
+
+  - name: crsm-operator
+    chart: ../..
+    needs:
+      - prometheus-operator-crds
+    values:
+      - values/crsm-operator.yaml

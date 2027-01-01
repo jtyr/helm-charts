@@ -1,0 +1,50 @@
+suite: Deployment
+templates:
+  - templates/deployment.yaml
+release:
+  name: test
+chart:
+  appVersion: 1.2.3
+tests:
+  - it: should use the version of the application
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: ghcr.io/jtyr/docker/crsm-operator:1.2.3
+
+  - it: should override the version
+    set:
+      image.tag: 4.5.6
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: ghcr.io/jtyr/docker/crsm-operator:4.5.6
+
+  - it: should process all resources by default
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].args
+          value:
+            - --leader-elect
+            - --health-probe-bind-address=:8081
+            - --metrics-bind-address=:8443
+            - --metrics-secure=true
+
+  - it: should set the selectors
+    set:
+      crsmSelector: foo=bar
+      namespaceSelector: team in (a, b)
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: --cr-selector=foo=bar
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: --namespace-selector=team in (a, b)
+
+  - it: should fail with an unknown value
+    set:
+      foo: bar
+    asserts:
+      - failedTemplate:
+          errorPattern: foo

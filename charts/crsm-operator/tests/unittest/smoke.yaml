@@ -1,0 +1,16 @@
+suite: Smoke test
+templates:
+  - templates/tests/smoke.yaml
+release:
+  name: test
+tests:
+  - it: should run only as a test
+    asserts:
+      - equal:
+          path: metadata.annotations["helm.sh/hook"]
+          value: test
+
+  - it: should not be matched by the Service
+    asserts:
+      - notExists:
+          path: metadata.labels["app.kubernetes.io/name"]

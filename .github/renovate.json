@@ -36,6 +36,20 @@
       ],
       "depNameTemplate": "ghcr.io/jtyr/docker/docker-factory/pronestheus",
       "datasourceTemplate": "docker"
+    },
+    {
+      "customType": "regex",
+      "description": "Update the image of the crsm-operator chart",
+      "managerFilePatterns": [
+        "/^charts/crsm-operator/(Chart\\.yaml|README\\.md)$/"
+      ],
+      "matchStrings": [
+        "\\nappVersion: (?<currentValue>\\S+)",
+        "!\\[AppVersion: (?<currentValue>[^\\]]+)",
+        "badge/AppVersion-(?<currentValue>[0-9.]+)-"
+      ],
+      "depNameTemplate": "ghcr.io/jtyr/docker/crsm-operator",
+      "datasourceTemplate": "docker"
     }
   ],
   "minimumReleaseAge": "7 days",
