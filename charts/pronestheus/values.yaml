@@ -51,19 +51,22 @@ env: []
 # _PROJECT_ID / _REFRESH_TOKEN, so point this at a Secret with those keys.
 envFrom: []
 
-# Liveness and readiness probes (ProNestheus only serves /metrics).
+# Liveness and readiness probes. Don't use /metrics because every request for it
+# calls the Nest API, which has a low limit of requests.
 livenessProbe:
   httpGet:
-    path: /metrics
+    path: /
     port: http
   initialDelaySeconds: 15
   periodSeconds: 30
+  timeoutSeconds: 5
 readinessProbe:
   httpGet:
-    path: /metrics
+    path: /
     port: http
   initialDelaySeconds: 10
   periodSeconds: 20
+  timeoutSeconds: 5
 
 resources:
   limits:
