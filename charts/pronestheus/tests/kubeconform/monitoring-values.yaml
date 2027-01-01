@@ -1,0 +1,20 @@
+# Exporter with labels of the thermostats and a longer timeout
+env:
+  - name: PRONESTHEUS_SCRAPE_TIMEOUT
+    value: "15000"
+
+serviceMonitor:
+  enabled: true
+  extraLabels:
+    release: prometheus
+  metricsEndpoints:
+    - port: http
+      path: /metrics
+      interval: 120s
+      scrapeTimeout: 20s
+      metricRelabelings:
+        - sourceLabels:
+            - id
+          regex: .*foo
+          targetLabel: home
+          replacement: bar

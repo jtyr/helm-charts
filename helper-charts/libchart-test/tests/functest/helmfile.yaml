@@ -1,7 +1,6 @@
-# The library can't be installed, so it's tested by the helper chart
 releases:
   - name: test
-    chart: ../../../../helper-charts/libchart-test
+    chart: ../..
     # The CRD doesn't exist when the changes are calculated
     disableValidation: true
     hooks:

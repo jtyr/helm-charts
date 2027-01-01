@@ -1,0 +1,5 @@
+sync:
+  provider: github
+  url: https://github.com/example/test.git
+  pullSecret: flux-system
+  decryptionSecret: sops-age

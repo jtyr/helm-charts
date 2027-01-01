@@ -28,7 +28,8 @@
       "properties": {
         "name": {
           "type": "string",
-          "regexp": "^(?=.{1,63}$)(?:[a-z0-9]|[a-z0-9][-a-z0-9]*[a-z0-9]?[^-])$"
+          "maxLength": 253,
+          "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$"
         },
 
         "key": {
@@ -65,12 +66,14 @@
 
         "secretName": {
           "type": "string",
-          "regexp": "^(?=.{1,63}$)(?:[a-z0-9]|[a-z0-9][-a-z0-9]*[a-z0-9]?[^-])$"
+          "maxLength": 253,
+          "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$"
         },
 
         "namespace": {
           "type": "string",
-          "regexp": "^(?=.{1,63}$)(?:[a-z0-9]|[a-z0-9][-a-z0-9]*[a-z0-9]?[^-])$"
+          "maxLength": 63,
+          "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$"
         },
 
         "dnsNames": {

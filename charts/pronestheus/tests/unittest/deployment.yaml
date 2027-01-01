@@ -1,0 +1,63 @@
+suite: Deployment
+templates:
+  - templates/deployment.yaml
+release:
+  name: test
+chart:
+  appVersion: 1.2.3
+tests:
+  - it: should use the version of the application
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: ghcr.io/jtyr/docker/docker-factory/pronestheus:1.2.3
+
+  - it: should override the image
+    set:
+      image:
+        registry: registry.example.com
+        image: foo/bar
+        tag: 4.5.6
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: registry.example.com/foo/bar:4.5.6
+
+  - it: should add labels of the Pod without changing the selector
+    set:
+      podLabels:
+        foo: bar
+    asserts:
+      - equal:
+          path: spec.template.metadata.labels.foo
+          value: bar
+      - notExists:
+          path: spec.selector.matchLabels.foo
+
+  - it: should listen on the port of the Service
+    set:
+      service.port: 8000
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].ports[0].containerPort
+          value: 8000
+
+  - it: should read the credentials from the Secret
+    set:
+      envFrom:
+        - secretRef:
+            name: my-secret
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].envFrom[0].secretRef.name
+          value: my-secret
+
+  # Every request for the metrics calls the Nest API
+  - it: should not use the metrics for the probes
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].livenessProbe.httpGet.path
+          value: /
+      - equal:
+          path: spec.template.spec.containers[0].readinessProbe.httpGet.path
+          value: /

@@ -1,0 +1,43 @@
+# Smoke test run by `helm test`. It has no access to the Kubernetes API.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: {{ template "pronestheus.fullname" . }}-test
+  # The selector labels can't be used here, the Service would match the Pod
+  labels:
+    app.kubernetes.io/component: test
+    app.kubernetes.io/instance: {{ .Release.Name }}
+  annotations:
+    helm.sh/hook: test
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+spec:
+  automountServiceAccountToken: false
+  restartPolicy: Never
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 65534
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+    - name: smoke
+      securityContext:
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop:
+            - ALL
+        readOnlyRootFilesystem: true
+      image: {{ .Values.tests.image }}
+      # The metrics are not used because every request for them calls the Nest API,
+      # which has a low limit of requests
+      args:
+        - --fail
+        - --silent
+        - --show-error
+        - --max-time
+        - "5"
+        - --retry
+        - "10"
+        - --retry-delay
+        - "2"
+        - --retry-all-errors
+        - http://{{ template "pronestheus.fullname" . }}:{{ .Values.service.port }}/

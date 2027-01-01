@@ -1,0 +1,49 @@
+suite: FluxInstance
+templates:
+  - templates/fluxinstance.yaml
+tests:
+  - it: should configure the synchronization
+    set:
+      sync:
+        provider: generic
+        url: https://git.example.com/test.git
+        ref: refs/tags/1.0.0
+        path: clusters/test
+        pullSecret: my-secret
+    asserts:
+      - equal:
+          path: spec.sync
+          value:
+            kind: GitRepository
+            provider: generic
+            url: https://git.example.com/test.git
+            ref: refs/tags/1.0.0
+            path: clusters/test
+            pullSecret: my-secret
+
+  - it: should install only the selected components
+    set:
+      components:
+        - source-controller
+        - kustomize-controller
+    asserts:
+      - equal:
+          path: spec.components
+          value:
+            - source-controller
+            - kustomize-controller
+
+  - it: should enable the decryption
+    set:
+      sync.decryptionSecret: my-age
+    asserts:
+      - matchRegex:
+          path: spec.kustomize.patches[0].patch
+          pattern: "provider: sops\\s+secretRef:\\s+name: my-age"
+
+  - it: should disable the decryption
+    set:
+      sync.decryptionSecret: ""
+    asserts:
+      - notExists:
+          path: spec.kustomize

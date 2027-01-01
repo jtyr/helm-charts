@@ -1,70 +1,92 @@
-# This is to override the chart name.
+# -- Override the name of the chart.
 nameOverride: ""
+
+# -- Override the full name of the resources.
 fullnameOverride: ""
 
-# This sets the container image.
+# Image of the application.
 image:
+  # -- Registry of the image.
   registry: ghcr.io
+  # -- Name of the image.
   image: jtyr/docker/docker-factory/pronestheus
-  # This sets the pull policy for images.
+  # -- Pull policy of the image.
   pullPolicy: IfNotPresent
-  # Overrides the image tag whose default is the chart appVersion.
+  # -- Tag of the image. The `appVersion` of the chart is used by default.
   tag: ""
 
-# This is for the secrets for pulling an image from a private repository.
+# -- Secrets for pulling the image from a private registry.
 imagePullSecrets: []
 
-# This will set the replicaset count.
+# -- Number of replicas.
 replicaCount: 1
 
-# This section builds out the service account.
+# ServiceAccount of the application.
 serviceAccount:
-  # Specifies whether a service account should be created
+  # -- Whether to create the ServiceAccount.
   create: true
-  # Automatically mount a ServiceAccount's API credentials?
+  # -- Whether to mount the API credentials of the ServiceAccount.
   automount: true
-  # Annotations to add to the service account
+  # -- Annotations of the ServiceAccount.
   annotations: {}
-  # The name of the service account to use.
+  # -- Name of the ServiceAccount. The full name of the resources is used by
+  # default.
   name: ""
 
-# This is for setting Kubernetes Annotations to a Pod.
+# -- Annotations of the Pod.
 podAnnotations: {}
-# This is for setting Kubernetes Labels to a Pod.
+
+# -- Labels of the Pod.
 podLabels: {}
 
+# -- Security context of the Pod.
+# @default -- See [`values.yaml`](values.yaml) file for more details.
 podSecurityContext:
   runAsNonRoot: true
   seccompProfile:
     type: RuntimeDefault
 
+# -- Security context of the container.
+# @default -- See [`values.yaml`](values.yaml) file for more details.
 securityContext:
   allowPrivilegeEscalation: false
   capabilities:
     drop:
       - ALL
 
-# Extra environment variables for the container.
+# -- Environment variables of the container.
 env: []
-# Environment variables sourced from Secrets/ConfigMaps. ProNestheus reads its
-# SDM OAuth credentials from PRONESTHEUS_NEST_CLIENT_ID / _CLIENT_SECRET /
-# _PROJECT_ID / _REFRESH_TOKEN, so point this at a Secret with those keys.
+
+# -- Sources of environment variables of the container. The application reads its
+# credentials from `PRONESTHEUS_NEST_CLIENT_ID`,
+# `PRONESTHEUS_NEST_CLIENT_SECRET`, `PRONESTHEUS_NEST_PROJECT_ID` and
+# `PRONESTHEUS_NEST_REFRESH_TOKEN`.
 envFrom: []
 
-# Liveness and readiness probes (ProNestheus only serves /metrics).
+# -- Liveness probe of the container. Don't use `/metrics` because every request
+# for it calls the Nest API, which has a low limit of requests.
+# @default -- See [`values.yaml`](values.yaml) file for more details.
 livenessProbe:
   httpGet:
-    path: /metrics
+    path: /
     port: http
   initialDelaySeconds: 15
   periodSeconds: 30
+  timeoutSeconds: 5
+
+# -- Readiness probe of the container. Don't use `/metrics` because every request
+# for it calls the Nest API, which has a low limit of requests.
+# @default -- See [`values.yaml`](values.yaml) file for more details.
 readinessProbe:
   httpGet:
-    path: /metrics
+    path: /
     port: http
   initialDelaySeconds: 10
   periodSeconds: 20
+  timeoutSeconds: 5
 
+# -- Resources of the container.
+# @default -- See [`values.yaml`](values.yaml) file for more details.
 resources:
   limits:
     cpu: 100m
@@ -73,33 +95,59 @@ resources:
     cpu: 10m
     memory: 32Mi
 
-# Additional volumes on the output Deployment definition.
+# -- Additional volumes of the Pod.
 volumes: []
 
-# Additional volumeMounts on the output Deployment definition.
+# -- Additional volume mounts of the container.
 volumeMounts: []
 
+# -- Node selector of the Pod.
 nodeSelector: {}
 
+# -- Tolerations of the Pod.
 tolerations: []
 
+# -- Affinity of the Pod.
 affinity: {}
 
-# This is for setting up a service.
+# Service of the application.
 service:
+  # -- Type of the Service.
   type: ClusterIP
-  # ProNestheus default listen port.
+  # -- Port of the application.
   port: 9777
 
-# -- Enable ServiceMonitor for Prometheus metrics scrape.
+# Prometheus ServiceMonitor.
 serviceMonitor:
+  # -- Whether to create the ServiceMonitor.
   enabled: true
+  # -- Endpoints with the metrics.
+  # @default -- See [`values.yaml`](values.yaml) file for more details.
   metricsEndpoints:
     - port: http
       path: /metrics
       interval: 60s
+  # -- Additional labels of the ServiceMonitor.
+  extraLabels: {}
+  # -- Annotations of the ServiceMonitor.
+  annotations: {}
+  # -- Relabelings of the last endpoint applied before the scrape.
+  relabelings: []
+  # -- Relabelings of the last endpoint applied to the scraped metrics.
+  metricRelabelings: []
 
+# PodDisruptionBudget of the application.
 pdb:
+  # -- Whether to create the PodDisruptionBudget.
   create: false
+  # -- Minimum number or percentage of available Pods.
   minAvailable: 1
+  # -- Maximum number or percentage of unavailable Pods. Set `minAvailable` to
+  # `null` to use it.
   maxUnavailable: null
+
+# Smoke test run by `helm test`.
+tests:
+  # -- Image of the smoke test. It must contain `curl`.
+  # @default -- See [`values.yaml`](values.yaml) file for more details.
+  image: docker.io/curlimages/curl:8.24.0

@@ -1,0 +1,4 @@
+# Exporter with the credentials in a Secret
+envFrom:
+  - secretRef:
+      name: my-secret

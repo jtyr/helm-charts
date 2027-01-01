@@ -1,0 +1,8 @@
+email: admin@example.com
+dnsZones:
+  - example.com
+certificate:
+  issuer: letsencrypt-prod
+  dnsNames:
+    - "*.example.com"
+    - example.com

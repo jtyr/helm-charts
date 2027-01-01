@@ -1,0 +1,24 @@
+suite: Schema
+templates:
+  - templates/fluxinstance.yaml
+tests:
+  - it: should fail with an unknown provider
+    set:
+      sync.provider: foo
+    asserts:
+      - failedTemplate:
+          errorPattern: sync.provider
+
+  - it: should fail with an invalid name of the Secret
+    set:
+      sync.pullSecret: My_Secret
+    asserts:
+      - failedTemplate:
+          errorPattern: sync.pullSecret
+
+  - it: should fail without any component
+    set:
+      components: []
+    asserts:
+      - failedTemplate:
+          errorPattern: components
