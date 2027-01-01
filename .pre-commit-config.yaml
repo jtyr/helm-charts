@@ -80,6 +80,16 @@ repos:
         args:
           - --chart-search-root=charts
 
+  - repo: local
+    hooks:
+      # The strict mode of helm-docs ignores the "# --" comments and never fails.
+      # It must run after helm-docs, which leaves the description empty.
+      - id: helm-docs-undocumented
+        name: Check undocumented values of Helm charts
+        language: pygrep
+        entry: ^\|.*\|\s*\|$
+        files: ^charts/[^/]+/README\.md$
+
   - repo: https://github.com/jtyr/pre-commit-hooks
     rev: v1.9.0
     hooks:
