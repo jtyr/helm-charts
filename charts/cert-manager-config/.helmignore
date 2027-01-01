@@ -4,4 +4,4 @@
 *.tmproj
 .vscode/
 # Functional tests
-tests/
+/tests/
